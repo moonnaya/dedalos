@@ -7,7 +7,7 @@
 void main (void) {
 
 	// Install ISR
-	
+
 	#asm
 		di
 	#endasm

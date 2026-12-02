@@ -23,6 +23,7 @@
 
 // breakable.h
 void break_wall (void);
+void music_play(void);
 
 // bullets.h
 void bullets_init (void);
