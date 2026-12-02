@@ -17,6 +17,7 @@
 			call depack
 		#endasm
 	#endif
-
+ 	music_song = 1; 
+	music_play ();
 	select_joyfunc ();
 }
