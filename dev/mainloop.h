@@ -3,11 +3,10 @@
 
 // mainloop.h
 // Churrera copyleft 2011 by The Mojon Twins.
-	unsigned char music_song;
+unsigned char music_song;
 void main (void) {
 
 	// Install ISR
-	 music_song = 0; music_play ();
 	#asm
 		di
 	#endasm
