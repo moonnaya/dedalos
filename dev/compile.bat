@@ -39,9 +39,13 @@ echo Importando GFX
 ..\utils\png2scr.exe ..\gfx\marco.png ..\gfx\marco.scr > nul
 ..\utils\png2scr.exe ..\gfx\ending.png ..\gfx\ending.scr > nul
 ..\utils\png2scr.exe ..\gfx\loading.png loading.bin > nul
-..\utils\apultra.exe ..\gfx\title.scr ..\bin\title.bin > nul
-..\utils\apultra.exe ..\gfx\marco.scr ..\bin\marco.bin > nul
-..\utils\apultra.exe ..\gfx\ending.scr ..\bin\ending.bin > nul
+..\utils\zx0.exe -f ..\gfx\title.scr ..\bin\title.bin > nul
+..\utils\zx0.exe -f ..\gfx\marco.scr ..\bin\marco.bin > nul
+..\utils\zx0.exe -f ..\gfx\ending.scr ..\bin\ending.bin > nul
+
+echo Musica del titulo (un bloque aparte, en $F800)
+python ..\utils\title_song.py sound\music.h ..\mus\title_song.asm
+..\utils\pasmo.exe ..\mus\title_song.asm ..\bin\title_song.bin > nul
 
 if [%1]==[justassets] goto :end
 
@@ -80,7 +84,8 @@ rem cambia LOADER por el nombre que quieres que salga en Program:
 ..\utils\bas2tap -a10 -sDEDALO loader\loader.bas loader.tap > nul
 ..\utils\bin2tap -o screen.tap -a 16384 loading.bin > nul
 ..\utils\bin2tap -o main.tap -a 24000 %game%.bin > nul
-copy /b loader.tap + screen.tap + main.tap %game%.tap > nul
+..\utils\bin2tap -o song.tap -a 63488 ..\bin\title_song.bin > nul
+copy /b loader.tap + screen.tap + main.tap + song.tap %game%.tap > nul
 rem echo Construyendo cinta 128k
 rem ..\utils\imanol.exe ^
 rem in=loader\loaderzx.asm-orig ^
@@ -107,6 +112,7 @@ echo Limpiando
 del loader.tap > nul
 del screen.tap > nul
 del main.tap > nul
+del song.tap > nul
 del ..\gfx\*.scr > nul
 del *.bin > nul
 

@@ -182,41 +182,44 @@ void espera_activa (int espera) {
 	}
 #endif
 
-unsigned char isWall(unsigned char tile) {
-	if (behs[tile] == 8) return 1; else return 0;
-}
-
+// (rda * 15 = (rda << 4) - rda; el indice en el mapa, con map_index: sin multiplicar)
+// fill_screen_axis_y: la casilla (p_tx, rda) y sus vecinas de la fila;
+// fill_screen_axis_x: la casilla (rda, p_ty) y sus vecinas de la columna.
+// Las dos dejan en rdc la casilla del centro.
 void fill_screen_axis_y() {
-	rdb = (rda * 15) + p_tx;
-	i = rdb + (150 * n_pant);
-	screen_flat[rdb] = map_get (i);
-	// Se comprueba la columna, no rdb: si no, en los bordes se cuela la fila vecina
-	if (p_tx > 0) screen_flat[rdb - 1] = map_get (i - 1);
-	if (p_tx < 14) screen_flat[rdb + 1] = map_get (i + 1);
+	rdc = (rda << 4) - rda + p_tx;
+	gp_scr = n_pant; gp_pos = rdc; map_index ();
+	screen_flat[rdc] = map_get ();
+	// Se comprueba la columna, no rdc: si no, en los bordes se cuela la fila vecina
+	if (p_tx > 0) { -- map_i; screen_flat[rdc - 1] = map_get (); ++ map_i; }
+	if (p_tx < 14) { ++ map_i; screen_flat[rdc + 1] = map_get (); }
 }
 
 void fill_screen_axis_x() {
-	rdb = p_ty * 15;
-	i = rdb + rda + (n_pant * 150);
-	rdc = rda + rdb;
-	screen_flat[rdc] = map_get (i);
-	if (p_ty > 0) screen_flat[rdc - 15] = map_get (i - 15);
-	if (p_ty < 9) screen_flat[rdc + 15] = map_get (i + 15);
+	rdc = (p_ty << 4) - p_ty + rda;
+	gp_scr = n_pant; gp_pos = rdc; map_index ();
+	screen_flat[rdc] = map_get ();
+	if (p_ty > 0) { map_i -= 15; screen_flat[rdc - 15] = map_get (); map_i += 15; }
+	if (p_ty < 9) { map_i += 15; screen_flat[rdc + 15] = map_get (); }
 }
 
-// 1 si la posicion (x + y * 15) cae dentro de la zona que ve el jugador
-unsigned char pos_in_vision(unsigned char pos) {
-	rdx = pos % 15;
-	rdy = pos / 15;
+// 1 si la posicion gp_pos (x + y * 15) cae dentro de la zona que ve el jugador
+unsigned char pos_in_vision (void) {
+	pos_xy ();
 	if (rdx < xini || rdx > xfin || rdy < yini || rdy > yfin) return 0;
 	return 1;
 }
 
-// 1 si el Dedalo i esta presente: sin visitar, en esta pantalla y con las almas liberadas
-unsigned char ded_here (unsigned char i) {
-	if (ded[i].visitado == 0 && ded[i].pant == n_pant && p_killed >= ded[i].almas) return 1;
+// 1 si el Dedalo ded_n esta presente: sin visitar, en esta pantalla y con las almas liberadas
+unsigned char ded_here (void) {
+	if (ded_visitado[ded_n] == 0 && ded_pant[ded_n] == n_pant && p_killed >= ded_almas[ded_n]) return 1;
 	return 0;
 }
+
+// La linea de vision: desde el jugador hacia donde mira (vision_dir), una
+// casilla de ancho a cada lado, hasta la primera pared (incluida) o el
+// borde (vision_end); en vertical, tambien la fila de detras.
+unsigned char vision_dir, vision_end;
 
 void vision() {
 	update_vision = 0;
@@ -227,58 +230,48 @@ void vision() {
 
 	// player_direction vale 4 con el jugador parado (ver player.h), asi que la
 	// vista se calcula con previous_direction, que guarda hacia donde mira.
-	// rda es unsigned char: "rda >= 0" siempre es cierto, por eso los bucles
-	// hacia arriba/izquierda salen con un break explicito al llegar a 0.
 
-	if (previous_direction == 0) { // abajo
-		if (p_ty > 0) { rda = p_ty - 1; fill_screen_axis_y(); }
-		for (rda = p_ty; rda < 10; rda++) {
-			fill_screen_axis_y();
-			if (isWall(screen_flat[rdb])) break;
-		}
-		if (p_ty > 0) yini = p_ty - 1; else yini = 0;
-		if (rda > 9) yfin = 9; else yfin = rda;
+	if (previous_direction < 4) {
+		// la zona de alrededor del jugador (la que se ve de lado)
 		if (p_tx > 0) xini = p_tx - 1; else xini = 0;
 		if (p_tx < 14) xfin = p_tx + 1; else xfin = 14;
-	} else if (previous_direction == 1) { // arriba
-		if (p_ty < 9) { rda = p_ty + 1; fill_screen_axis_y(); }
-		rda = p_ty;
-		while (1) {
-			fill_screen_axis_y();
-			if (isWall(screen_flat[rdb])) break;
-			if (rda == 0) break;
-			rda--;
-		}
-		yini = rda;
-		if (p_ty < 9) yfin = p_ty + 1; else yfin = 9;
-		if (p_tx > 0) xini = p_tx - 1; else xini = 0;
-		if (p_tx < 14) xfin = p_tx + 1; else xfin = 14;
-	} else if (previous_direction == 2) { // izquierda
-		rda = p_tx;
-		while (1) {
-			fill_screen_axis_x();
-			if (isWall(screen_flat[rdc])) break;
-			if (rda == 0) break;
-			rda--;
-		}
-		xini = rda;
-		xfin = p_tx;
-		if (p_ty > 0) yini = p_ty - 1; else yini = 0;
-		if (p_ty < 9) yfin = p_ty + 1; else yfin = 9;
-	} else if (previous_direction == 3) { // derecha
-		for (rda = p_tx; rda < 15; rda++) {
-			fill_screen_axis_x();
-			if (isWall(screen_flat[rdc])) break;
-		}
-		xini = p_tx;
-		if (rda > 14) xfin = 14; else xfin = rda;
 		if (p_ty > 0) yini = p_ty - 1; else yini = 0;
 		if (p_ty < 9) yfin = p_ty + 1; else yfin = 9;
 	}
 
+	if (previous_direction < 2) {
+		// abajo (0) o arriba (1): la fila de detras, y hacia delante
+		if (previous_direction == 0) {
+			if (p_ty > 0) { rda = p_ty - 1; fill_screen_axis_y(); }
+			vision_dir = 1; vision_end = 9;
+		} else {
+			if (p_ty < 9) { rda = p_ty + 1; fill_screen_axis_y(); }
+			vision_dir = 255; vision_end = 0;
+		}
+		rda = p_ty;
+		while (1) {
+			fill_screen_axis_y();
+			if (behs [screen_flat[rdc]] == 8 || rda == vision_end) break;
+			rda += vision_dir;
+		}
+		if (previous_direction == 0) yfin = rda; else yini = rda;
+	} else if (previous_direction < 4) {
+		// izquierda (2) o derecha (3)
+		if (previous_direction == 2) { vision_dir = 255; vision_end = 0; xfin = p_tx; }
+		else { vision_dir = 1; vision_end = 14; xini = p_tx; }
+		rda = p_tx;
+		while (1) {
+			fill_screen_axis_x();
+			if (behs [screen_flat[rdc]] == 8 || rda == vision_end) break;
+			rda += vision_dir;
+		}
+		if (previous_direction == 2) xini = rda; else xfin = rda;
+	}
+
 	// Restaurar lo dejado en el suelo, solo dentro de la linea de vision
 	for (gpit = 0; gpit < 100; gpit++) {
-		if (bread_tiles[gpit].pant == n_pant && pos_in_vision(bread_tiles[gpit].pos)) {
+		gp_pos = bread_tiles[gpit].pos;
+		if (bread_tiles[gpit].pant == n_pant && pos_in_vision ()) {
 			if (night_mode == 0) screen_flat[bread_tiles[gpit].pos] = 15;
 			else screen_flat[bread_tiles[gpit].pos] = 14;
 		}
@@ -287,13 +280,15 @@ void vision() {
 	for (gpit = 0; gpit < 6; gpit++) {
 		if (objects[gpit].in_floor == 1 && objects[gpit].pant == n_pant) {
 			rdn = objects[gpit].x + (objects[gpit].y * 15);
-			if (pos_in_vision(rdn)) screen_flat[rdn] = objects[gpit].tile;
+			gp_pos = rdn;
+			if (pos_in_vision ()) screen_flat[rdn] = objects[gpit].tile;
 		}
 	}
 
 	for (gpit = 0; gpit < 4; gpit++) {
-		if (ded_here (gpit) && pos_in_vision (ded[gpit].pos))
-			screen_flat[ded[gpit].pos] = DED_TILE;
+		ded_n = gpit; gp_pos = ded_pos[gpit];
+		if (ded_here () && pos_in_vision ())
+			screen_flat[ded_pos[gpit]] = DED_TILE;
 	}
 
 	// Version nocturna de los tiles (1..6 -> 8..13, 7 -> 16, 15 -> 14, 17 -> 18)
@@ -459,15 +454,7 @@ void draw_scr (void) {
 	is_rendering = 0;
 }
 
-void select_joyfunc (void) {
-	#ifdef MODE_128K
-	#else
-		#asm
-			; Music generated by beepola
-			call musicstart
-		#endasm
-	#endif
-	
+void select_joyfunc (void) {	
 	while (1) {
 		gpjt = sp_GetKey ();
 		if (gpjt >= '1' && gpjt <= '3') {

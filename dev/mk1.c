@@ -77,7 +77,7 @@ unsigned char AD_FREE [NUMBLOCKS * 15];
 	#include "assets/librarian.h"
 #endif
 
-#include "aplib.h"
+#include "zx0.h"
 #include "pantallas.h"
 
 #ifdef COMPRESSED_LEVELS

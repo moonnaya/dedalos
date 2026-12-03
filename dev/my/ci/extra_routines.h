@@ -18,20 +18,12 @@ rdt = qtile(p_tx, p_ty);
 
 for (rdn = 0; rdn < 6; rdn++) {
     if (objects[rdn].tile != 0 && rdt == objects[rdn].tile) {
-        objects[rdn].used = 0;
-        objects[rdn].in_floor = 0;
         _x = objects[rdn].x;
         _y = objects[rdn].y;
         _t = objects[rdn].old_tile;
         _n = behs [_t];
         update_tile();
-        if (objects[rdn].action == 3) {
-            p_ammo = 1;
-        }
-        action = objects[rdn].action;     // equiparlo al recogerlo
-        object_index = rdn;
-        print_object();                   // pinta su icono en el marcador
-        update_vision = 1;
+        give_object ();                   // lo coge y se lo equipa
     }
 }
 
@@ -67,7 +59,7 @@ if (action == 1 && bread > 0) {
     if (bread == 0) {
         objects[0].used = 1;
         action = 0;                  // nada equipado...
-        hud_tile (7, 11, 0);         // ...icono vacio...
+        _x = 7; _y = 11; _t = 0; hud_tile ();   // ...icono vacio...
         next_object ();              // ...y pasa al siguiente objeto, si hay alguno
     }
 }

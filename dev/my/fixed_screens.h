@@ -28,7 +28,8 @@ void game_ending (void) {
 	#ifdef MODE_128K
 	#else
 		rda = 7; rdb = 2;
-		lame_sound ();
+		music_song = 1; music_play ();
+		//lame_sound ();
 	#endif
 	
 	espera_activa (500);

@@ -12,9 +12,10 @@ if (_en_t == 8) {
 	cx2 = _en_x; cy2 = _en_y;
 	if (min_state == 3) goto player_enem_collision_done;     // aturdido: inofensivo
 	if (action == 2 && min_front () && collide ()) {         // escudo equipado y de frente
+		beep_fx(5);
 		min_state = 3; min_hit = 1; min_t = min_stun [min_cur]; if (min_cur == 0) min_say = 1;
 		for (min_i = 0; min_i < 48; min_i ++)                // retroceso brusco
-			if (!min_step (min_dir ^ 1)) break;
+			{ min_sd = min_dir ^ 1; if (!min_step ()) break; }
 		goto player_enem_collision_done;
 	}
 	if (p_estado == EST_NORMAL && collide ()) playing = 0;   // el minotauro mata: game over directo

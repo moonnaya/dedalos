@@ -24,6 +24,7 @@
 #define MIN_M			malotes [min_pant [min_cur] * MAX_ENEMS + MIN_SLOT]
 #define SOULS_NEEDED	14		// almas que hay que liberar
 #define MIN_WARN_RADIUS		7		// radio de aviso del minotauro (en tiles)
+unsigned char music_song;
 unsigned char souls_say = 0;
 unsigned char min_pant[5]  = { 15, 4, 23, 17, 29 };
 unsigned char min_x[5]     = { 14, 14, 13, 12, 9 };
@@ -64,7 +65,6 @@ typedef struct {
 MARKED_TILE bread_tiles [100];
 unsigned char door_pant[2] = { 20, 29 };
 unsigned char door_pos[2]  = { 73, 58 };   // y*15 + x: (13,4) y (13,3)
-unsigned int  door_i;                      // indice en mapa[]
 
 unsigned char min_face = 0;		// 0 = mira a la izquierda, 1 = a la derecha (ultimo lado horizontal)
 
@@ -82,20 +82,29 @@ unsigned char obj_tile[6] = { 0, 32, 33, 36, 37, 0 };
 
 OBJECT objects[6];
 unsigned char total_objects = 0;
-int object_index = 0;
+unsigned char object_index = 0;
 
-typedef struct {
-    unsigned char pant;		// pantalla (255 = sin usar)
-    unsigned char pos;		// y*15 + x dentro de la pantalla
-    unsigned char visitado;
-    unsigned char obj;		// indice en objects[]
-    unsigned char *msg;		// paginas de 18 car. (9 + 9)
-    unsigned char almas;	// almas que hay que liberar antes de que aparezca
-} DEDALO;
-
-DEDALO ded[6];
+// Los Dedalos (0-3; el 4 y el 5 solo tienen mensaje: el del minotauro y el
+// de las almas). Un array por campo, no un struct: ded_pos [i] es mucho
+// menos codigo que ded [i].pos (sin multiplicar i por el tamano del struct).
+// Solo ded_visitado cambia: lo demas son tablas fijas.
+unsigned char ded_pant [4]  = { 12, 14, 9, 5 };				// pantalla (255 = sin usar)
+unsigned char ded_pos [4]   = { 28, 123, 118, 54 };			// y*15 + x dentro de la pantalla
+unsigned char ded_obj [4]   = { 2, 3, 1, 4 };				// indice en objects[]: hacha, llave azul, escudo, llave amarilla
+unsigned char ded_almas [4] = { 0, 0, SOULS_NEEDED, 0 };	// almas que hay que liberar antes de que aparezca
+unsigned char ded_visitado [4];
+unsigned char *ded_msg [6] = {								// paginas de 18 car. (9 + 9)
+	"EL HACHA LIBERA   LAS ALMASDE LOS   POSEIDOS.LIBERA 14ALMAS             ",
+	"LA LLAVE DE LA    BESTIA.  CUIDA TUSESPALDAS          ",
+	"EL ESCUDODETECTA  EL       CORAZON  DE LA    BESTIA Y LA       DETIENE  CUIDADO  VIENE PORTU       IZQUIERDA",
+	"LA LLAVE DE LA    LIBERTAD Y MUERTE ",
+	"HUYE              ",
+	"ALMAS    LIBERADAS"
+};
 unsigned char ded_cur = 0, ded_t = 0, ded_page = 0;
-unsigned char ded_a, ded_b, ded_i;
+unsigned char ded_a, ded_b;
+unsigned char ded_n;			// el Dedalo que mira ded_here
+unsigned char maze_o;			// maze_set: 1 abre, 0 cierra
 
 // El laberinto se abre al conseguir la llave amarilla (ultimo Dedalo)
 unsigned char maze_pant[5] = { 23, 22, 17, 29, 29 };

@@ -65,7 +65,7 @@ void simple_coco_update (void);
 // 128k.h
 void SetRAMBank(void);
 
-// aplib.h
+// zx0.h
 void get_resource (unsigned char n, unsigned int destination);
 void unpack (unsigned int address, unsigned int destination);
 
@@ -129,7 +129,7 @@ void STOP_SOUND (void);
 
 void vision();
 void draw_screen();
-unsigned char isWall(unsigned char tile);
+
 void update_time(void);
 void print_time(void);
 void print_hungry();
@@ -140,10 +140,17 @@ void mark_object_used();
 void next_object();
 void fill_screen_axis_y();
 void fill_screen_axis_x();
-void hud_tile (unsigned char x, unsigned char y, unsigned char t);
 void print_number_wan (void);
-void maze_set (unsigned char open);
-unsigned char ded_here (unsigned char i);
+void maze_set (void);
+unsigned char ded_here (void);
+unsigned char pos_in_vision (void);
+unsigned char map_get (void);
+void map_set (void);
+void map_index (void);
+void pos_xy (void);
+unsigned char min_step (void);
+unsigned char min_blocked (void);
+void hud_msg (void);
 
 int i, j, index = 0;
 unsigned char p_txp = 1;

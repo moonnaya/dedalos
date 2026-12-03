@@ -3,8 +3,16 @@
 
 unsigned char map_b;
 
+// Un tile en el marcador (_x, _y, _t; filas 10-11 de tiles, fuera del mapa).
+// No usa update_tile: con _y = 11 escribiria fuera de map_attr (150 bytes).
+#define hud_tile() draw_invalidate_coloured_tile_gamearea ()
+
 void print_number_wan (void) {
-  rda = 16 + (index / 10); rdb = 16 + (index % 10);
+  // decenas y unidades (0-99) restando: sin dividir (la division es una
+  // rutina de la libreria de 160 bytes)
+  rda = 16; rdb = index;
+  while (rdb >= 10) { rdb -= 10; rda ++; }
+  rdb += 16;
   #asm
       ; enter:  A = row position (0..23)
       ;         C = col position (0..31/63)
@@ -40,18 +48,100 @@ void print_number_wan (void) {
   #endasm
 }
 
-// tile de la posicion i del mapa (pantalla * 150 + y * 15 + x)
-unsigned char map_get (unsigned int i) {
-	map_b = mapa [i >> 1];
-	if (i & 1) map_b &= 15; else map_b >>= 4;
-	return map_tab [map_b];
+// --- El mapa. Las funciones no llevan parametros: con ellos, sccz80 hace
+// mucho codigo en cada llamada y en cada acceso. Van en globales:
+//   gp_scr, gp_pos   una pantalla y una posicion en ella (y * 15 + x)
+//   map_i            el indice en el mapa: gp_scr * 150 + gp_pos (map_index)
+//   map_t            el tile (map_get lo devuelve tambien; map_set lo escribe)
+
+unsigned char gp_scr, gp_pos, map_t;
+unsigned int map_i;
+unsigned char *map_p;
+
+// map_i = gp_scr * 150 + gp_pos (150 = 128 + 16 + 4 + 2: sin multiplicar)
+void map_index (void) {
+	#asm
+		ld  a, (_gp_scr)
+		ld  l, a
+		ld  h, 0
+		add hl, hl
+		push hl                      ; 2n
+		add hl, hl
+		push hl                      ; 4n
+		add hl, hl
+		add hl, hl
+		push hl                      ; 16n
+		add hl, hl
+		add hl, hl
+		add hl, hl                   ; 128n
+		pop de
+		add hl, de
+		pop de
+		add hl, de
+		pop de
+		add hl, de                   ; 150n
+		ld  a, (_gp_pos)
+		ld  e, a
+		ld  d, 0
+		add hl, de
+		ld  (_map_i), hl
+	#endasm
 }
 
-// escribe un tile (tiene que existir en el mapa, para estar en map_tab)
-void map_set (unsigned int i, unsigned char t) {
-	for (map_b = 0; map_b < 16; map_b ++) if (map_tab [map_b] == t) break;
-	if (i & 1) mapa [i >> 1] = (mapa [i >> 1] & 0xF0) | map_b;
-	else mapa [i >> 1] = (mapa [i >> 1] & 0x0F) | (map_b << 4);
+// el tile de la posicion map_i del mapa (en map_t, y lo devuelve)
+unsigned char map_get (void) {
+	#asm
+		ld  hl, (_map_i)
+		ld  c, l                     ; bit 0: el nibble
+		srl h
+		rr  l
+		ld  de, _mapa
+		add hl, de
+		ld  a, (hl)
+		bit 0, c
+		jr  nz, map_get_low
+		rrca
+		rrca
+		rrca
+		rrca
+	.map_get_low
+		and 15
+		ld  e, a
+		ld  d, 0
+		ld  hl, _map_tab
+		add hl, de
+		ld  a, (hl)
+		ld  (_map_t), a
+		ld  l, a
+		ld  h, 0
+	#endasm
+}
+
+// escribe el tile map_t en la posicion map_i (tiene que existir en el mapa,
+// para estar en map_tab)
+void map_set (void) {
+	for (map_b = 0; map_b < 16; map_b ++) if (map_tab [map_b] == map_t) break;
+	map_p = mapa + (map_i >> 1);
+	if (map_i & 1) *map_p = (*map_p & 0xF0) | map_b;
+	else *map_p = (*map_p & 0x0F) | (map_b << 4);
+}
+
+// rdx, rdy = gp_pos % 15, gp_pos / 15 (restando: sin dividir)
+void pos_xy (void) {
+	#asm
+		ld  a, (_gp_pos)
+		ld  c, 0
+	.pos_xy_loop
+		cp  15
+		jr  c, pos_xy_done
+		sub 15
+		inc c
+		jr  pos_xy_loop
+	.pos_xy_done
+		ld  (_rdx), a
+		ld  a, c
+		ld  (_rdy), a
+	#endasm
 }
 
 void print_hungry() {
@@ -101,7 +191,7 @@ void print_object() {
     if (objects[object_index].action == 1) {
       print_bread();
     } else if (objects[object_index].action != 0) {
-        hud_tile (7, 11, objects[object_index].tile);
+        _x = 7; _y = 11; _t = objects[object_index].tile; hud_tile ();
     }
 }
 
@@ -134,8 +224,8 @@ unsigned char sun_right [8] = {  0, 21, 19, 20,  0, 24, 22, 23 };
 
 void print_time(void) {
   if (sun_position < 8) {
-    hud_tile (0, 11, sun_left  [sun_position]);
-    hud_tile (1, 11, sun_right [sun_position]);
+    _x = 0; _y = 11; _t = sun_left  [sun_position]; hud_tile ();
+    _x = 1; _y = 11; _t = sun_right [sun_position]; hud_tile ();
   }
 }
 
@@ -151,27 +241,29 @@ void print_bread() {
   } else {
     _t = 15;
   }
-  hud_tile (7, 11, _t);
+  _x = 7; _y = 11; hud_tile ();
 }
 
 unsigned char esb_ret;
+MALOTE *esb_m;			// (un puntero: malotes [enoffs + esb_i] multiplica cada vez)
 
 unsigned char esb_near (void) {
 	esb_px = (gpx + 8) >> 4;
 	esb_py = (gpy + 8) >> 4;
 	esb_ret = 0;
 
-	for (esb_i = 0; esb_i < MAX_ENEMS; esb_i ++) {
-		esb_t = malotes [enoffs + esb_i].t;
+	esb_m = malotes + enoffs;
+	for (esb_i = 0; esb_i < MAX_ENEMS; esb_i ++, esb_m ++) {
+		esb_t = esb_m->t;
 		// tipo 0 = hueco vacio; bit 4 = enemigo muerto
 		if ((esb_t & 0x0f) == 0 || (esb_t & 0x10)) continue;
 
 		// radio segun el tipo; con el aviso puesto se exige un tile mas para quitarlo
 		esb_r = (((esb_t & 0x0f) == 8) ? MIN_WARN_RADIUS : ESB_WARN_RADIUS) + (esb_warn != 0);
 
-		esb_dx = (malotes [enoffs + esb_i].x + 8) >> 4;
+		esb_dx = (esb_m->x + 8) >> 4;
 		if (esb_dx >= esb_px) esb_dx -= esb_px; else esb_dx = esb_px - esb_dx;
-		esb_dy = (malotes [enoffs + esb_i].y + 8) >> 4;
+		esb_dy = (esb_m->y + 8) >> 4;
 		if (esb_dy >= esb_py) esb_dy -= esb_py; else esb_dy = esb_py - esb_dy;
 
 		if (esb_dx <= esb_r && esb_dy <= esb_r) {
@@ -182,22 +274,17 @@ unsigned char esb_near (void) {
 	return esb_ret;
 }
 
-// Dibuja un tile en el marcador (filas 10-11 de tiles, fuera del mapa).
-// No usa update_tile: con _y = 11 escribiria fuera de map_attr (150 bytes).
-void hud_tile (unsigned char x, unsigned char y, unsigned char t) {
-  _x = x; _y = y; _t = t;
-  draw_invalidate_coloured_tile_gamearea ();
-}
-
 // Cuadro de mensajes del marcador: cara + 2 lineas de 9 caracteres.
-// s = texto (los huecos que falten hasta 18 se rellenan con espacios),
-// o 0 para borrar. face = tile de la cara, 0 = sin cara.
-void hud_msg (unsigned char *s, unsigned char face) {
-	hud_tile (HUD_FACE_X, HUD_FACE_Y, face);
+// hud_s = texto (los huecos que falten hasta 18 se rellenan con espacios),
+// o 0 para borrar. hud_face = tile de la cara, 0 = sin cara.
+unsigned char *hud_s;
+unsigned char hud_face;
+void hud_msg (void) {
+	_x = HUD_FACE_X; _y = HUD_FACE_Y; _t = hud_face; hud_tile ();
 	hud_ch[1] = 0;
 	for (hud_k = 0; hud_k < 18; hud_k ++) {
 		hud_ch[0] = 32;
-		if (s && *s) { hud_ch[0] = *s; s ++; }
+		if (hud_s && *hud_s) { hud_ch[0] = *hud_s; hud_s ++; }
 		_x = HUD_MSG_X + hud_k; _y = HUD_MSG_Y;
 		if (hud_k >= 9) { _x -= 9; _y ++; }
 		if (hud_ch[0] == 32) _t = 0; else _t = HUD_MSG_ATTR;
@@ -211,39 +298,66 @@ void esb_update_warning (void) {
 	esb_now = esb_near ();
 	if (esb_now != esb_warn) {          // solo se pinta al cambiar de estado
 		esb_warn = esb_now;
-		if (esb_warn == 2) hud_msg ("         MOOOOOH  ", 39);
-		else if (esb_warn) hud_msg ("         AAAAHRG!", ESB_WARN_TILE);
-		else hud_msg (0, 0);
+		if (esb_warn == 2) { hud_s = "         MOOOOOH  "; hud_face = 39; beep_fx (5);}
+		else if (esb_warn) { hud_s = "         AAAAHRG!"; hud_face = ESB_WARN_TILE; beep_fx (5);}
+		else { hud_s = 0; hud_face = 0; }
+		hud_msg ();
 	}
 }
 
+// El jugador coge el objeto rdn (del suelo, o se lo da un Dedalo), y se lo
+// equipa: su icono en el marcador
+void give_object (void) {
+    objects[rdn].used = 0;
+    objects[rdn].in_floor = 0;
+    if (objects[rdn].action == 3) p_ammo = 1;
+    action = objects[rdn].action;
+    object_index = rdn;
+    print_object();
+    update_vision = 1;
+	beep_fx(9);
+}
+
 void ded_print_page(void) {
-    hud_msg (ded[ded_cur].msg + ded_page * 18, DED_FACE);
+    hud_s = ded_msg[ded_cur] + (ded_page << 4) + (ded_page << 1);   // * 18
+    hud_face = DED_FACE;
+    hud_msg ();
+}
+
+// el Dedalo ded_cur empieza a hablar: su primera pagina
+void ded_say (void) {
+    ded_page = 0;
+    ded_t = DED_PAGE_FRAMES;
+    ded_print_page ();
 }
 
 void ded_solid(void) {
-    for (ded_i = 0; ded_i < 4; ded_i++)
-        if (ded_here (ded_i))
-            map_attr[ded[ded_i].pos] = 8;
+    for (ded_n = 0; ded_n < 4; ded_n++)
+        if (ded_here ()) {
+            map_attr[ded_pos[ded_n]] = 8;
+		}
 }
 
-// casilla bloqueada (pared o fuera de pantalla)
-unsigned char min_blocked (unsigned char x, unsigned char y) {
-	if (x > 14 || y > 9) return 1;
-	return behs [map_get (n_pant * 150 + y * 15 + x)] == 8;
+// casilla bloqueada (pared o fuera de pantalla): la casilla (rdx, rdy)
+unsigned char min_blocked (void) {
+	if (rdx > 14 || rdy > 9) return 1;
+	gp_scr = n_pant; gp_pos = (rdy << 4) - rdy + rdx; map_index ();
+	return behs [map_get ()] == 8;
 }
 
-// mueve 1 px en la direccion d si la casilla de delante esta libre
-unsigned char min_step (unsigned char d) {
+// mueve 1 px en la direccion min_sd si la casilla de delante esta libre
+unsigned char min_sd;
+unsigned char min_step (void) {
 	min_tx = _en_x; min_ty = _en_y;
-	if (d == 0) min_ty += 16;
-	else if (d == 1) min_ty --;
-	else if (d == 2) min_tx --;
+	if (min_sd == 0) min_ty += 16;
+	else if (min_sd == 1) min_ty --;
+	else if (min_sd == 2) min_tx --;
 	else min_tx += 16;
-	if (min_blocked (min_tx >> 4, min_ty >> 4)) return 0;
-	if (d == 0) _en_y ++;
-	else if (d == 1) _en_y --;
-	else if (d == 2) _en_x --;
+	rdx = min_tx >> 4; rdy = min_ty >> 4;
+	if (min_blocked ()) return 0;
+	if (min_sd == 0) _en_y ++;
+	else if (min_sd == 1) _en_y --;
+	else if (min_sd == 2) _en_x --;
 	else _en_x ++;
 	return 1;
 }
@@ -265,7 +379,8 @@ void min_move (void) {
 				else if (min_c == 1) min_ty --;
 				else if (min_c == 2) min_tx --;
 				else min_tx ++;
-				if (min_blocked (min_tx, min_ty)) continue;
+				rdx = min_tx; rdy = min_ty;
+				if (min_blocked ()) continue;
 				if (min_chase [min_cur]) {
 					if (min_tx > min_px) min_dist = min_tx - min_px; else min_dist = min_px - min_tx;
 					if (min_ty > min_py) min_dist += min_ty - min_py; else min_dist += min_py - min_ty;
@@ -274,7 +389,7 @@ void min_move (void) {
 			}
 			min_dir = min_nd;
 		}
-		min_step (min_dir);
+		min_sd = min_dir; min_step ();
 	}
 }
 
@@ -289,8 +404,7 @@ unsigned char min_front (void) {
 void ded_update(void) {
     if (min_say) {                       // el minotauro choco con el escudo: Dedalo avisa
         min_say = 0;
-        ded_cur = 4; ded_page = 0; ded_t = DED_PAGE_FRAMES;
-        ded_print_page();
+        ded_cur = 4; ded_say ();
         return;
     }
     if (souls_say) {                     // almas liberadas: fuera los esbirros y avisa Dedalo
@@ -299,16 +413,16 @@ void ded_update(void) {
             if ((malotes[rda].t & 15) != 8) malotes[rda].t |= 16;   // marcados como muertos
         enems_load ();                   // quita los de la pantalla actual
         update_vision = 1;               // por si aparece Dedalo en esta pantalla
-        ded_cur = 5; ded_page = 0; ded_t = DED_PAGE_FRAMES;
-        ded_print_page();
+        ded_cur = 5; ded_say ();
+		beep_fx(8);
         return;
     }
     if (ded_t) {                         // mensaje en curso
         ded_t--;
         if (ded_t == 0) {
             ded_page++;
-            if (ded[ded_cur].msg[ded_page * 18] == 0) {
-                hud_msg (0, 0);
+            if (ded_msg[ded_cur][(ded_page << 4) + (ded_page << 1)] == 0) {
+                hud_s = 0; hud_face = 0; hud_msg ();
                 esb_warn = 0;            // que el aviso de esbirro pueda volver
             } else {
                 ded_t = DED_PAGE_FRAMES;
@@ -321,34 +435,26 @@ void ded_update(void) {
     ded_a = (gpx + 8) >> 4;
     ded_b = (gpy + 8) >> 4;
     for (ded_cur = 0; ded_cur < 4; ded_cur++) {
-        if (ded_here (ded_cur)) {
+        ded_n = ded_cur;
+        if (ded_here ()) {
             // adyacente (incluye diagonales) a la casilla de Dedalo
-            rdx = ded[ded_cur].pos % 15;
-            rdy = ded[ded_cur].pos / 15;
+            gp_pos = ded_pos[ded_cur]; pos_xy ();
             rda = ded_a + 1 - rdx;
             rdb = ded_b + 1 - rdy;
             if (rda <= 2 && rdb <= 2) {
-                ded[ded_cur].visitado = 1;
-                map_attr[ded[ded_cur].pos] = 0;
-                // dar el objeto
-                rdn = ded[ded_cur].obj;
-                objects[rdn].used = 0;
-                objects[rdn].in_floor = 0;
-                if (objects[rdn].action == 3) p_ammo = 1;
-                action = objects[rdn].action;   // equiparlo al recibirlo
-                object_index = rdn;
-                print_object();                 // pinta el icono en el marcador
-                if (rdn == 4) maze_set (1);     // llave amarilla: se abre el laberinto
+                ded_visitado[ded_cur] = 1;
+                map_attr[ded_pos[ded_cur]] = 0;
+                // dar el objeto (y equiparlo)
+                rdn = ded_obj[ded_cur];
+                give_object ();
+                if (rdn == 4) { maze_o = 1; maze_set (); }   // llave amarilla: se abre el laberinto
                 if (rdn == 1) { min_state = 1; min_cur = 0; beep_fx (3); }
                 // punto seguro
                 safe_point.pant = n_pant;
                 safe_point.x = ded_a;
                 safe_point.y = ded_b;
                 safe_point.direction = previous_direction;
-                ded_page = 0;
-                ded_t = DED_PAGE_FRAMES;
-                ded_print_page();
-                update_vision = 1;       // redibuja sin la figura
+                ded_say ();              // (give_object redibuja: sin la figura)
                 return;
             }
         }
@@ -360,24 +466,26 @@ void door_check (void) {
 	if (action < 4 || action > 5) return;
 	rda = action - 4;                                  // 0 azul, 1 amarilla
 	if (door_pant[rda] != n_pant) return;
-	door_i = n_pant * 150 + door_pos[rda];
-	if (map_get (door_i) == 7) return;                    // ya abierta
+	gp_scr = n_pant; gp_pos = door_pos[rda]; map_index ();
+	if (map_get () == 7) return;                        // ya abierta
+	pos_xy (); rdb = rdx; rdc = rdy;                    // tile de la puerta
 	rdx = (gpx + 8) >> 4; rdy = (gpy + 8) >> 4;        // tile del jugador
-	rdb = door_pos[rda] % 15; rdc = door_pos[rda] / 15; // tile de la puerta
 	if ((rdx == rdb && (rdy + 1 == rdc || rdy == rdc + 1)) ||
 	    (rdy == rdc && (rdx + 1 == rdb || rdx == rdb + 1))) {
-		map_set (door_i, 7);                              // abierta para siempre
+		map_t = 7; map_set ();                            // abierta para siempre
 		_x = rdb; _y = rdc; _t = 7; _n = 0;
 		update_tile ();
 		mark_object_used ();                           // gasta la llave
 		update_vision = 1;
+		beep_fx(8);
 	}
 }
 
-// open = 1: abre los pasos nuevos; open = 0: los vuelve a cerrar (pared = tile 1)
-void maze_set (unsigned char open) {
+// maze_o = 1: abre los pasos nuevos; maze_o = 0: los vuelve a cerrar (pared = tile 1)
+void maze_set (void) {
 	for (rda = 0; rda < 5; rda ++) {
-		if (open) map_set (maze_pant[rda] * 150 + maze_pos[rda], maze_open[rda]);
-		else map_set (maze_pant[rda] * 150 + maze_pos[rda], 1);
+		gp_scr = maze_pant[rda]; gp_pos = maze_pos[rda]; map_index ();
+		if (maze_o) map_t = maze_open[rda]; else map_t = 1;
+		map_set ();
 	}
 }
