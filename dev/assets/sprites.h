@@ -68,15 +68,15 @@ extern unsigned char sprite_16_c [];
         defb 0, 224
         defb 15, 192
         defb 16, 128
-        defb 38, 128
+        defb 39, 128
         defb 47, 128
         defb 32, 128
         defb 19, 128
-        defb 39, 0
+        defb 55, 0
         defb 71, 0
-        defb 147, 0
-        defb 176, 0
-        defb 131, 0
+        defb 83, 0
+        defb 80, 0
+        defb 67, 0
         defb 121, 0
         defb 4, 0
         defb 3, 240
@@ -93,17 +93,17 @@ extern unsigned char sprite_16_c [];
     ._sprite_1_b
         defb 0, 31
         defb 192, 1
-        defb 60, 0
-        defb 130, 0
-        defb 58, 0
-        defb 50, 0
-        defb 132, 0
-        defb 72, 1
-        defb 72, 1
+        defb 60, 1
+        defb 132, 1
+        defb 52, 1
+        defb 52, 1
+        defb 132, 1
+        defb 88, 1
+        defb 88, 1
         defb 132, 1
         defb 20, 1
         defb 212, 1
-        defb 164, 1
+        defb 228, 1
         defb 8, 1
         defb 240, 3
         defb 0, 7
@@ -147,11 +147,11 @@ extern unsigned char sprite_16_c [];
         defb 3, 240
         defb 4, 0
         defb 121, 0
-        defb 131, 0
-        defb 176, 0
-        defb 147, 0
+        defb 67, 0
+        defb 80, 0
+        defb 83, 0
         defb 71, 0
-        defb 39, 0
+        defb 55, 0
         defb 19, 128
         defb 32, 128
         defb 47, 128
@@ -172,17 +172,17 @@ extern unsigned char sprite_16_c [];
         defb 0, 7
         defb 240, 3
         defb 8, 1
-        defb 164, 1
+        defb 228, 1
         defb 212, 1
         defb 20, 1
         defb 132, 1
-        defb 72, 1
-        defb 72, 1
-        defb 132, 0
-        defb 50, 0
-        defb 58, 0
-        defb 130, 0
-        defb 60, 0
+        defb 88, 1
+        defb 88, 1
+        defb 132, 1
+        defb 52, 1
+        defb 52, 1
+        defb 132, 1
+        defb 60, 1
         defb 192, 1
         defb 0, 31
         defb 0, 255
@@ -224,16 +224,16 @@ extern unsigned char sprite_16_c [];
         defb 0, 224
         defb 15, 192
         defb 16, 128
-        defb 37, 128
+        defb 39, 128
         defb 43, 128
         defb 40, 128
         defb 33, 128
-        defb 18, 128
-        defb 18, 128
+        defb 26, 128
+        defb 26, 128
         defb 33, 0
-        defb 76, 0
-        defb 92, 0
-        defb 65, 0
+        defb 44, 0
+        defb 44, 0
+        defb 33, 0
         defb 60, 0
         defb 3, 128
         defb 0, 248
@@ -251,11 +251,11 @@ extern unsigned char sprite_16_c [];
         defb 192, 15
         defb 32, 0
         defb 158, 0
-        defb 193, 0
-        defb 13, 0
-        defb 201, 0
+        defb 194, 0
+        defb 10, 0
+        defb 202, 0
         defb 226, 0
-        defb 228, 0
+        defb 236, 0
         defb 200, 1
         defb 4, 1
         defb 244, 1
@@ -302,16 +302,16 @@ extern unsigned char sprite_16_c [];
         defb 0, 248
         defb 3, 128
         defb 60, 0
-        defb 65, 0
-        defb 92, 0
-        defb 76, 0
         defb 33, 0
-        defb 18, 128
-        defb 18, 128
+        defb 44, 0
+        defb 44, 0
+        defb 33, 0
+        defb 26, 128
+        defb 26, 128
         defb 33, 128
         defb 40, 128
         defb 43, 128
-        defb 37, 128
+        defb 39, 128
         defb 16, 128
         defb 15, 192
         defb 0, 224
@@ -332,11 +332,11 @@ extern unsigned char sprite_16_c [];
         defb 244, 1
         defb 4, 1
         defb 200, 1
-        defb 228, 0
+        defb 236, 0
         defb 226, 0
-        defb 201, 0
-        defb 13, 0
-        defb 193, 0
+        defb 202, 0
+        defb 10, 0
+        defb 194, 0
         defb 158, 0
         defb 32, 0
         defb 192, 15
@@ -381,18 +381,18 @@ extern unsigned char sprite_16_c [];
         defb 0, 192
         defb 30, 128
         defb 33, 0
-        defb 76, 0
+        defb 77, 0
         defb 80, 0
-        defb 73, 0
+        defb 89, 0
         defb 90, 0
         defb 91, 0
         defb 75, 0
         defb 33, 0
         defb 16, 128
         defb 22, 192
-        defb 20, 192
-        defb 17, 192
-        defb 14, 192
+        defb 16, 192
+        defb 31, 192
+        defb 0, 192
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -403,11 +403,11 @@ extern unsigned char sprite_16_c [];
         defb 0, 255
  
     ._sprite_5_b
-        defb 0, 131
-        defb 56, 1
-        defb 68, 1
-        defb 148, 1
-        defb 52, 1
+        defb 0, 255
+        defb 0, 1
+        defb 124, 1
+        defb 132, 1
+        defb 180, 1
         defb 52, 0
         defb 130, 0
         defb 74, 0
@@ -455,11 +455,11 @@ extern unsigned char sprite_16_c [];
         defb 0, 255
  
     ._sprite_6_a
-        defb 0, 193
-        defb 28, 128
-        defb 34, 128
-        defb 41, 128
-        defb 44, 128
+        defb 0, 255
+        defb 0, 128
+        defb 62, 128
+        defb 33, 128
+        defb 45, 128
         defb 44, 0
         defb 65, 0
         defb 82, 0
@@ -485,18 +485,18 @@ extern unsigned char sprite_16_c [];
         defb 0, 3
         defb 120, 1
         defb 132, 0
-        defb 50, 0
+        defb 178, 0
         defb 10, 0
-        defb 146, 0
+        defb 154, 0
         defb 90, 0
         defb 218, 0
         defb 210, 0
         defb 132, 0
         defb 8, 1
         defb 104, 3
-        defb 40, 3
-        defb 136, 3
-        defb 112, 3
+        defb 8, 3
+        defb 248, 3
+        defb 0, 3
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -544,11 +544,11 @@ extern unsigned char sprite_16_c [];
         defb 82, 0
         defb 65, 0
         defb 44, 0
-        defb 44, 128
-        defb 41, 128
-        defb 34, 128
-        defb 28, 128
-        defb 0, 193
+        defb 45, 128
+        defb 33, 128
+        defb 62, 128
+        defb 0, 128
+        defb 0, 255
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -559,18 +559,18 @@ extern unsigned char sprite_16_c [];
         defb 0, 255
  
     ._sprite_7_b
-        defb 112, 3
-        defb 136, 3
-        defb 40, 3
+        defb 0, 3
+        defb 248, 3
+        defb 8, 3
         defb 104, 3
         defb 8, 1
         defb 132, 0
         defb 210, 0
         defb 218, 0
         defb 90, 0
-        defb 146, 0
+        defb 154, 0
         defb 10, 0
-        defb 50, 0
+        defb 178, 0
         defb 132, 0
         defb 120, 1
         defb 0, 3
@@ -611,16 +611,16 @@ extern unsigned char sprite_16_c [];
         defb 0, 255
  
     ._sprite_8_a
-        defb 14, 192
-        defb 17, 192
-        defb 20, 192
+        defb 0, 192
+        defb 31, 192
+        defb 16, 192
         defb 22, 192
         defb 16, 128
         defb 33, 0
         defb 75, 0
         defb 91, 0
         defb 90, 0
-        defb 73, 0
+        defb 89, 0
         defb 80, 0
         defb 76, 0
         defb 33, 0
@@ -649,10 +649,10 @@ extern unsigned char sprite_16_c [];
         defb 130, 0
         defb 52, 0
         defb 52, 1
-        defb 148, 1
-        defb 68, 1
-        defb 56, 1
-        defb 0, 131
+        defb 132, 1
+        defb 124, 1
+        defb 0, 1
+        defb 0, 255
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -846,21 +846,21 @@ extern unsigned char sprite_16_c [];
  
     ._sprite_11_a
         defb 0, 255
-        defb 52, 195
-        defb 72, 131
-        defb 136, 7
-        defb 136, 7
-        defb 8, 5
-        defb 133, 0
-        defb 0, 0
-        defb 131, 0
-        defb 129, 0
-        defb 3, 136
-        defb 66, 136
-        defb 16, 236
-        defb 0, 255
-        defb 0, 255
-        defb 0, 255
+        defb 123, 132
+        defb 132, 0
+        defb 177, 0
+        defb 159, 0
+        defb 64, 128
+        defb 35, 192
+        defb 37, 192
+        defb 69, 128
+        defb 147, 0
+        defb 176, 0
+        defb 135, 0
+        defb 63, 0
+        defb 96, 0
+        defb 15, 0
+        defb 240, 15
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -872,20 +872,20 @@ extern unsigned char sprite_16_c [];
  
     ._sprite_11_b
         defb 0, 255
-        defb 44, 195
-        defb 18, 193
-        defb 17, 224
-        defb 17, 224
-        defb 16, 160
-        defb 161, 0
-        defb 0, 0
-        defb 193, 0
-        defb 129, 0
-        defb 192, 17
-        defb 66, 17
-        defb 8, 55
-        defb 0, 255
-        defb 0, 255
+        defb 240, 15
+        defb 8, 7
+        defb 231, 0
+        defb 240, 0
+        defb 54, 0
+        defb 148, 0
+        defb 209, 0
+        defb 214, 1
+        defb 148, 3
+        defb 36, 3
+        defb 232, 7
+        defb 200, 7
+        defb 16, 15
+        defb 224, 31
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -923,22 +923,22 @@ extern unsigned char sprite_16_c [];
         defb 0, 255
  
     ._sprite_12_a
+        defb 240, 15
+        defb 15, 0
+        defb 96, 0
+        defb 63, 0
+        defb 135, 0
+        defb 176, 0
+        defb 147, 0
+        defb 69, 128
+        defb 37, 192
+        defb 35, 192
+        defb 64, 128
+        defb 159, 0
+        defb 177, 0
+        defb 132, 0
+        defb 123, 132
         defb 0, 255
-        defb 0, 255
-        defb 32, 223
-        defb 64, 189
-        defb 65, 188
-        defb 96, 152
-        defb 147, 8
-        defb 9, 0
-        defb 131, 0
-        defb 130, 0
-        defb 0, 4
-        defb 128, 3
-        defb 4, 131
-        defb 68, 131
-        defb 18, 225
-        defb 6, 249
         defb 0, 255
         defb 0, 255
         defb 0, 255
@@ -950,21 +950,21 @@ extern unsigned char sprite_16_c [];
  
     ._sprite_12_b
         defb 0, 255
+        defb 224, 31
+        defb 16, 15
+        defb 200, 7
+        defb 232, 7
+        defb 36, 3
+        defb 148, 3
+        defb 214, 1
+        defb 209, 0
+        defb 148, 0
+        defb 54, 0
+        defb 240, 0
+        defb 231, 0
+        defb 8, 7
+        defb 240, 15
         defb 0, 255
-        defb 4, 251
-        defb 2, 189
-        defb 130, 61
-        defb 6, 25
-        defb 201, 16
-        defb 144, 0
-        defb 193, 0
-        defb 65, 0
-        defb 0, 32
-        defb 1, 192
-        defb 32, 193
-        defb 34, 193
-        defb 72, 135
-        defb 96, 159
         defb 0, 255
         defb 0, 255
         defb 0, 255

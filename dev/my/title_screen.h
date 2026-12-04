@@ -18,5 +18,8 @@
 		#endasm
 	#endif
  	music_song = 1; music_play ();
+	#asm
+		di
+	#endasm
 	select_joyfunc ();
 }

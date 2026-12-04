@@ -139,7 +139,8 @@ void bullets_fire (void) {
 							ld  (__b_my),a
 					#endasm
 					
-				
+					ax_lx = (gpx + 8) >> 4;			// si no llega a pasar por nada libre,
+					ax_ly = (gpy + 8) >> 4;			// cae en la casilla del jugador
 
 				#ifdef MODE_128K
 					PLAY_SOUND (SFX_SHOOT);
@@ -206,24 +207,22 @@ void bullets_move (void) {
 				ld  (__b_estado), a
 			#endasm
 
+						rda = 0;
 			if (_b_mx) {
-				_b_x += _b_mx;								
-				if (_b_x > 240) {
-					_b_estado = 0;
-				}
-			} 
-			#if defined(PLAYER_GENITAL) || defined(CAN_FIRE_UP)
-				if (_b_my) {
-					_b_y += _b_my;
-					if (_b_y > 160) {
-						_b_estado = 0;
-					}
-				}
-			#endif
-			_x = (_b_x + 3) >> 4;
-			_y = (_b_y + 3) >> 4;
-			rda = attr (_x, _y);
-			if (rda > 7) _b_estado = 0;
+				_b_x += _b_mx;
+				if (_b_x > 240) rda = 1;
+			}
+			if (_b_my) {
+				_b_y += _b_my;
+				if (_b_y > 160) rda = 1;
+			}
+			if (!rda) {
+				_x = (_b_x + 3) >> 4;
+				_y = (_b_y + 3) >> 4;
+				if (_x > 14 || _y > 9 || attr (_x, _y) > 7) rda = 1;   // fuera o pared
+				else { ax_lx = _x; ax_ly = _y; }                        // ultima casilla libre
+			}
+			if (rda) _b_estado = 0;
 		
 			#ifdef LIMITED_BULLETS
 				if (bullets_life [b_it] > 0) {
@@ -235,31 +234,18 @@ void bullets_move (void) {
 
 			bullets_update ();
 			if (_b_estado == 0) {
-				// pintar hacha. Si salio por un borde, _x/_y no son validos (15 o 10)
-				if (_b_mx > 0) { if (_x > 14) _x = 14; else _x--; }
-				else if (_b_mx < 0) { if (_x > 14) _x = 0; else _x++; }
-				else if (_b_my > 0) { if (_y > 9) _y = 9; else _y--; }
-				else { if (_y > 9) _y = 0; else _y++; }
-				// nunca sobre una pared: retrocede hasta encontrar suelo
-				for (rdb = 0; rdb < 3; rdb ++) {
-					if (attr (_x, _y) < 8) break;
-					if (_b_mx > 0) _x --;
-					else if (_b_mx < 0) _x ++;
-					else if (_b_my > 0) _y --;
-					else _y ++;
-				}
-			
+				// el hacha cae SIEMPRE en la ultima casilla libre, dentro de la pantalla
+				_x = ax_lx; _y = ax_ly;
 				_t = AXE_TILE;
 				objects[2].pant = n_pant;
 				objects[2].x = _x;
 				objects[2].y = _y;
 				objects[2].in_floor = 1;
 				objects[2].old_tile = qtile(_x, _y);
+				_n = 0;                      // suelo (antes de update_tile, que lo copia al atributo)
 				update_tile();
-				_n = 0;
 				update_vision = 1;
 				player_direction = previous_direction;
-				
 			}		
 		}	
 	}	

@@ -30,7 +30,7 @@ unsigned char min_pant[5]  = { 15, 4, 23, 17, 29 };
 unsigned char min_x[5]     = { 14, 14, 13, 12, 9 };
 unsigned char min_y[5]     = { 1, 1, 6, 9, 4 };
 unsigned char min_spd[5]   = { 2, 3, 3, 4, 4 };		// px por frame (el jugador va a 3)
-unsigned char min_stun[5]  = { 4, 4, 3, 3, 2 };		// segundos aturdido
+unsigned char min_stun[5]  = { 4, 4, 3, 2, 1 };		// segundos aturdido
 unsigned char min_chase[5] = { 1, 0, 0, 1, 1 };		// 1 persigue, 0 patrulla
 unsigned char min_retry[5] = { 0, 1, 1, 1, 1 };		// 1: si sales sin pararlo, vuelve a salir
 unsigned char min_done = 0;		// bit i = aparicion i completada
@@ -41,6 +41,7 @@ unsigned char min_i, min_d, min_c, min_nd, min_tx, min_ty, min_px, min_py, min_d
 unsigned char hunger_sec = 0;
 unsigned char hud_ch[2] = {0, 0};
 unsigned char hud_k;
+unsigned char ax_lx, ax_ly;		// ultima casilla libre por la que paso el hacha
 
 unsigned char esb_warn = 0;
 unsigned char esb_i, esb_t, esb_now, esb_px, esb_py, esb_dx, esb_dy, esb_r;

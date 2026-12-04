@@ -144,7 +144,7 @@ void espera_activa (int espera) {
 					#ifdef MODE_128K
 						PLAY_SOUND (SFX_PUSH_BOX);
 					#else			
-						beep_fx (2);	
+						//beep_fx (2);	
 					#endif
 				
 					#if defined(ACTIVATE_SCRIPTING) && defined(ENABLE_PUSHED_SCRIPTING) && defined(PUSHING_ACTION)
@@ -173,7 +173,7 @@ void espera_activa (int espera) {
 				#ifdef MODE_128K
 					PLAY_SOUND (SFX_OPEN_LOCK);
 				#else
-					beep_fx (8);
+					//beep_fx (8);
 				#endif
 
 				#include "my/ci/on_unlocked_bolt.h"

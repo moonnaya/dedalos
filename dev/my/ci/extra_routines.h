@@ -7,6 +7,7 @@ ded_update ();
 gpjt = sp_GetKey ();
 if (gpjt == 'w' && total_objects > 1) {  //migas
     next_object();
+    beep_fx(7);
 } else if (gpjt == 'e') {
     eat = 1;
 }
@@ -55,6 +56,7 @@ if (action == 1 && bread > 0) {
         if (hungry > 99) hungry = 99;
         print_hungry();
         print_bread();
+        beep_fx(1);
     }
     if (bread == 0) {
         objects[0].used = 1;

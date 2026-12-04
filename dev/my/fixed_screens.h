@@ -4,10 +4,10 @@
 #ifndef MODE_128K
 	void lame_sound (void) {
 		gpit = 4; do {
-			beep_fx (rda);
-			beep_fx (rdb);
+			beep_fx (6);
+			beep_fx (7);
 		} while (-- gpit);
-		beep_fx (3);
+		beep_fx (6);
 	}
 #endif
 

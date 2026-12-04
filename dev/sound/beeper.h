@@ -227,7 +227,7 @@
 	defb 0
 .SoundEffect4Data
 	defb 1 ;tone
-	defw 10,1000,200,0,128
+	defw 46,300,1,13,12
 	defb 0
 .SoundEffect5Data
 	defb 1 ;tone
@@ -251,7 +251,8 @@
 	defb 0
 #endasm
 
-void beep_fx (unsigned char n) {
+
+    void beep_fx (unsigned char n) {
         // Cargar en A el valor de n
         asm_int = n;
         #asm
